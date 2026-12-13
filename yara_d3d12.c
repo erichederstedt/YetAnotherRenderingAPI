@@ -463,7 +463,7 @@ int device_create_upload_buffer(struct Device* device, void* opt_data, unsigned 
 
     return 0;
 }
-int device_create_shader(struct Device* device, struct Shader** out_shader)
+int device_create_shader(struct Device* device, const unsigned short* vs_path, const char* vs_main, const unsigned short* ps_path, const char* ps_main, struct Shader** out_shader)
 {
     // D3D12_ROOT_SIGNATURE_DESC RootSignatureDesc = {
     //     .NumParameters = 0,
@@ -478,12 +478,12 @@ int device_create_shader(struct Device* device, struct Shader** out_shader)
     ID3DBlob* error_blob = 0;
     ID3DBlob* vs_code_blob = 0;
     ID3DBlob* ps_code_blob = 0;
-    HRESULT vs_error = D3DCompileFromFile(L"./shader.hlsl", 0, D3D_COMPILE_STANDARD_FILE_INCLUDE, "VSMain", "vs_5_0", D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION, 0, &vs_code_blob, &error_blob); // D3DCOMPILE_OPTIMIZATION_LEVEL3
+    HRESULT vs_error = D3DCompileFromFile(vs_path, 0, D3D_COMPILE_STANDARD_FILE_INCLUDE, vs_main, "vs_5_0", D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION, 0, &vs_code_blob, &error_blob); // D3DCOMPILE_OPTIMIZATION_LEVEL3
     if (error_blob)
         printf("VS Error - %s\n", (char*)error_blob->lpVtbl->GetBufferPointer(error_blob));
     if (FAILED(vs_error))
         return 1;
-    HRESULT ps_error = D3DCompileFromFile(L"./shader.hlsl", 0, D3D_COMPILE_STANDARD_FILE_INCLUDE, "PSMain", "ps_5_0", D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION, 0, &ps_code_blob, &error_blob);
+    HRESULT ps_error = D3DCompileFromFile(ps_path, 0, D3D_COMPILE_STANDARD_FILE_INCLUDE, ps_main, "ps_5_0", D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION, 0, &ps_code_blob, &error_blob);
     if (error_blob)
         printf("PS Error - %s\n", (char*)error_blob->lpVtbl->GetBufferPointer(error_blob));
     if (FAILED(ps_error))
@@ -1542,7 +1542,7 @@ struct Mapped_Buffer mapped_buffer_alloc(struct Mapped_Buffer_Pool_Allocator* po
     if (pool->free_list_count)
     {
         // Handle allocating from free list
-        index = --pool->free_list_count;
+        index = pool->free_list[--pool->free_list_count];
     }
     else
     {
