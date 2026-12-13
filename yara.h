@@ -607,7 +607,7 @@ int device_create_command_list(struct Device* device, struct Command_List** out_
 int device_create_descriptor_set(struct Device* device, enum DESCRIPTOR_TYPE descriptor_type, size_t descriptor_count, struct Descriptor_Set** out_descriptor_set);
 int device_create_buffer(struct Device* device, struct Buffer_Descriptor buffer_description, struct Buffer** out_buffer);
 int device_create_upload_buffer(struct Device* device, void* opt_data, unsigned long long data_size, struct Upload_Buffer** out_upload_buffer);
-int device_create_shader(struct Device* device, struct Shader** out_shader);
+int device_create_shader(struct Device* device, const unsigned short* vs_path, const char* vs_main, const unsigned short* ps_path, const char* ps_main, struct Shader** out_shader);
 int device_create_pipeline_state_object(struct Device* device, struct Pipeline_State_Object_Descriptor descriptor, struct Pipeline_State_Object** out_pipeline_state_object);
 int device_create_fence(struct Device* device, struct Fence** out_fence);
 struct Allocation_Info 
